@@ -15,6 +15,14 @@ import { parseDecimal } from '../utils/format';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CreateOrder'>;
 
+function buildTakeawayName(name: string): string {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const trimmed = name.trim();
+  return trimmed ? `${hh}:${mm} ${trimmed}` : `${hh}:${mm}`;
+}
+
 export default function CreateOrderScreen({ navigation }: Props) {
   const [orderType, setOrderType] = useState<OrderType>('DINE_IN');
   const [tableNumber, setTableNumber] = useState('');
@@ -28,11 +36,6 @@ export default function CreateOrderScreen({ navigation }: Props) {
         Alert.alert('Validation error', 'Please enter a valid table number');
         return;
       }
-    } else {
-      if (!customerName.trim()) {
-        Alert.alert('Validation error', 'Please enter a customer name');
-        return;
-      }
     }
 
     try {
@@ -40,7 +43,7 @@ export default function CreateOrderScreen({ navigation }: Props) {
       const created = await orderApi.createOrder({
         orderType,
         tableNumber: orderType === 'DINE_IN' ? parseDecimal(tableNumber) : undefined,
-        customerName: orderType === 'TAKEAWAY' ? customerName.trim() : undefined,
+        customerName: orderType === 'TAKEAWAY' ? buildTakeawayName(customerName) : undefined,
       });
       // Replace this screen with OrderDetail so the back button
       // returns to Home instead of back to the create-order form.
@@ -92,7 +95,7 @@ export default function CreateOrderScreen({ navigation }: Props) {
       ) : (
         <TextInput
           style={styles.input}
-          placeholder="Customer name"
+          placeholder="Customer name (optional)"
           value={customerName}
           onChangeText={setCustomerName}
         />
