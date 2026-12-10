@@ -373,11 +373,13 @@ export default function SettingsScreen() {
       {formMode === 'settingNew' && (
         <View style={styles.passwordForm}>
           <PasswordInput
+            numeric
             placeholder="New password"
             value={newPasswordInput}
             onChangeText={setNewPasswordInput}
           />
           <PasswordInput
+            numeric
             placeholder="Confirm new password"
             value={confirmPasswordInput}
             onChangeText={setConfirmPasswordInput}
@@ -396,6 +398,7 @@ export default function SettingsScreen() {
       {formMode === 'verifyingOld' && (
         <View style={styles.passwordForm}>
           <PasswordInput
+            numeric
             placeholder="Current password"
             value={oldPasswordInput}
             onChangeText={setOldPasswordInput}
@@ -414,11 +417,13 @@ export default function SettingsScreen() {
       {formMode === 'enteringNewAfterVerify' && (
         <View style={styles.passwordForm}>
           <PasswordInput
+            numeric
             placeholder="New password"
             value={newPasswordInput}
             onChangeText={setNewPasswordInput}
           />
           <PasswordInput
+            numeric
             placeholder="Confirm new password"
             value={confirmPasswordInput}
             onChangeText={setConfirmPasswordInput}
@@ -438,6 +443,7 @@ export default function SettingsScreen() {
         <View style={styles.passwordForm}>
           <Text style={styles.hint}>Enter the current password to remove protection on all devices.</Text>
           <PasswordInput
+            numeric
             placeholder="Current password"
             value={removePasswordInput}
             onChangeText={setRemovePasswordInput}

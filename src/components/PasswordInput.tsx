@@ -4,7 +4,12 @@ import { EyeIcon, EyeSlashIcon } from 'react-native-heroicons/outline';
 
 // A TextInput wrapper with a Heroicons eye icon to toggle showing/hiding the
 // entered password. Reused across every password field in the app.
-export default function PasswordInput({ style, ...props }: TextInputProps) {
+type Props = TextInputProps & {
+  // Show the number pad and drop anything that is not a digit.
+  numeric?: boolean;
+};
+
+export default function PasswordInput({ style, numeric, onChangeText, ...props }: Props) {
   const [visible, setVisible] = useState(false);
 
   return (
@@ -12,6 +17,8 @@ export default function PasswordInput({ style, ...props }: TextInputProps) {
       <TextInput
         style={[styles.input, style]}
         secureTextEntry={!visible}
+        keyboardType={numeric ? 'number-pad' : props.keyboardType}
+        onChangeText={(text) => onChangeText?.(numeric ? text.replace(/[^0-9]/g, '') : text)}
         {...props}
       />
       <TouchableOpacity style={styles.toggle} onPress={() => setVisible((v) => !v)}>

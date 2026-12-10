@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
-  TextInput,
   SectionList,
   TouchableOpacity,
   StyleSheet,
@@ -74,7 +73,7 @@ export default function HistoryScreen() {
         selectedFilter === 'ALL' ? undefined : selectedFilter
       );
       setOrders(data.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)));
-    } catch (error) {
+    } catch {
       Alert.alert('Error', 'Failed to load order history');
     } finally {
       setLoading(false);
@@ -101,7 +100,7 @@ export default function HistoryScreen() {
           setLocked(required);
           setPasswordInput('');
           setReloadTick((t) => t + 1);
-        } catch (error) {
+        } catch {
           if (!cancelled) {
             Alert.alert('Error', 'Could not check password status. Check your connection.');
           }
@@ -183,7 +182,7 @@ export default function HistoryScreen() {
             try {
               setBusy(true);
               await Promise.all(section.data.map((o) => orderApi.deleteOrder(o.id)));
-            } catch (error: any) {
+            } catch {
               Alert.alert('Error', 'Some orders could not be deleted. The list will refresh to show what remains.');
             } finally {
               setBusy(false);
@@ -251,6 +250,7 @@ export default function HistoryScreen() {
         <Text style={styles.lockTitle}>History is locked</Text>
         <Text style={styles.lockHint}>Enter the password to view order history</Text>
         <PasswordInput
+          numeric
           style={styles.lockInput}
           placeholder="Password"
           value={passwordInput}
