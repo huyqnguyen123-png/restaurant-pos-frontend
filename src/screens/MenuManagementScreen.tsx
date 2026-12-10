@@ -12,7 +12,7 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import { menuApi } from '../api/menuApi';
 import { MenuItem } from '../types/menu';
-import { formatCurrency } from '../utils/format';
+import { formatCurrency, parseDecimal } from '../utils/format';
 
 export default function MenuManagementScreen() {
   const [items, setItems] = useState<MenuItem[]>([]);
@@ -49,7 +49,7 @@ export default function MenuManagementScreen() {
       Alert.alert('Validation error', 'Please enter a name');
       return;
     }
-    const priceNumber = parseFloat(price);
+    const priceNumber = parseDecimal(price);
     if (isNaN(priceNumber) || priceNumber <= 0) {
       Alert.alert('Validation error', 'Please enter a valid price greater than 0');
       return;
@@ -108,7 +108,7 @@ export default function MenuManagementScreen() {
       Alert.alert('Validation error', 'Please enter a name');
       return;
     }
-    const priceNumber = parseFloat(editPrice);
+    const priceNumber = parseDecimal(editPrice);
     if (isNaN(priceNumber) || priceNumber <= 0) {
       Alert.alert('Validation error', 'Please enter a valid price greater than 0');
       return;

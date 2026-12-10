@@ -39,7 +39,7 @@ export const orderApi = {
     const response = await apiClient.post<OrderDetail>(`/orders/${orderId}/items`, {
       menuItemId,
       quantity,
-      note,
+      notes: note,
     });
     return response.data;
   },
@@ -55,7 +55,7 @@ export const orderApi = {
       customName,
       customPrice,
       quantity,
-      note,
+      notes: note,
     });
     return response.data;
   },

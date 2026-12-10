@@ -7,11 +7,12 @@ import {
   Text,
   StyleSheet,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { XCircleIcon } from 'react-native-heroicons/solid';
 import { menuApi } from '../api/menuApi';
 import { MenuItem } from '../types/menu';
-import { formatCurrency } from '../utils/format';
+import { formatCurrency, parseDecimal } from '../utils/format';
 
 interface Props {
   onAddItem: (menuItemId: number) => void;
@@ -64,16 +65,22 @@ export default function AddItemSearch({ onAddItem, onAddCustomItem, disabled }: 
 
   const handleAddCustom = () => {
     if (!customName.trim()) {
+      Alert.alert('Validation error', 'Please enter an item name');
       return;
     }
-    const priceNumber = parseFloat(customPrice);
+    const priceNumber = parseDecimal(customPrice);
     if (isNaN(priceNumber) || priceNumber <= 0) {
+      Alert.alert('Validation error', 'Please enter a valid price greater than 0 (e.g. 4,50)');
       return;
     }
-    const quantityNumber = parseInt(customQuantity, 10);
-    const finalQuantity = isNaN(quantityNumber) || quantityNumber < 1 ? 1 : quantityNumber;
+    const quantityText = customQuantity.trim();
+    const quantityNumber = quantityText === '' ? 1 : Number(quantityText);
+    if (!Number.isInteger(quantityNumber) || quantityNumber < 1) {
+      Alert.alert('Validation error', 'Quantity must be a whole number of at least 1');
+      return;
+    }
 
-    onAddCustomItem(customName.trim(), priceNumber, finalQuantity, customNote.trim());
+    onAddCustomItem(customName.trim(), priceNumber, quantityNumber, customNote.trim());
     setCustomName('');
     setCustomPrice('');
     setCustomQuantity('1');

@@ -29,3 +29,18 @@ export function buildBaseUrl(host: string): string {
   }
   return `https://${host}/api`;
 }
+
+
+const API_KEY_STORAGE_KEY = 'api_key';
+
+export async function getStoredApiKey(): Promise<string> {
+  try {
+    return (await AsyncStorage.getItem(API_KEY_STORAGE_KEY)) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export async function saveApiKey(key: string): Promise<void> {
+  await AsyncStorage.setItem(API_KEY_STORAGE_KEY, key);
+}

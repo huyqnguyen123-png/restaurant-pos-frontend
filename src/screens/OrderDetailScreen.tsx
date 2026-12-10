@@ -15,7 +15,7 @@ import { ReceiptPercentIcon } from 'react-native-heroicons/outline';
 import { RootStackParamList } from '../navigation/types';
 import { orderApi } from '../api/orderApi';
 import { OrderDetail, OrderItem, OrderLine, PaymentMethod } from '../types/order';
-import { formatCurrency } from '../utils/format';
+import { formatCurrency, parseDecimal } from '../utils/format';
 import AddItemSearch from '../components/AddItemSearch';
 import ReceiptModal from '../components/ReceiptModal';
 import PaymentMethodModal from '../components/PaymentMethodModal';
@@ -47,7 +47,7 @@ export default function OrderDetailScreen({ route, navigation }: Props) {
     try {
       const data = await orderApi.getOrder(orderId);
       setOrder(data);
-    } catch (error) {
+    } catch {
       Alert.alert('Error', 'Failed to load order details');
     }
   }, [orderId]);
@@ -265,7 +265,7 @@ export default function OrderDetailScreen({ route, navigation }: Props) {
     if (!order) return;
 
     if (order.orderType === 'DINE_IN') {
-      const num = parseFloat(editValue);
+      const num = parseDecimal(editValue);
       if (isNaN(num) || num <= 0) {
         Alert.alert('Validation error', 'Please enter a valid table number');
         return;
@@ -425,7 +425,7 @@ export default function OrderDetailScreen({ route, navigation }: Props) {
               {item.notes ? (
                 <Text style={styles.noteText}>📝 {item.notes}</Text>
               ) : null}
-              {!splitMode && (
+              {!splitMode && isOpen && !item.paid && (
                 <TouchableOpacity onPress={() => startNoteEdit(item)} style={styles.noteLinkTouch}>
                   <Text style={styles.noteLink}>{item.notes ? 'Edit note' : 'Add note'}</Text>
                 </TouchableOpacity>

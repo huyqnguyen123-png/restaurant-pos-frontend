@@ -12,8 +12,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
-import { getStoredBackendHost, saveBackendHost, buildBaseUrl } from '../utils/backendConfig';
-import { apiClient, setApiClientHost } from '../api/client';
+import {
+  getStoredBackendHost,
+  saveBackendHost,
+  buildBaseUrl,
+  getStoredApiKey,
+  saveApiKey,
+} from '../utils/backendConfig';
+import { apiClient, setApiClientHost, setApiClientKey } from '../api/client';
 import {
   isHistoryPasswordSet,
   verifyHistoryPassword,
@@ -41,6 +47,11 @@ export default function SettingsScreen() {
   const [saving, setSaving] = useState(false);
   const [editingBackend, setEditingBackend] = useState(false);
   const [draftHost, setDraftHost] = useState('');
+  
+  // --- API key section ---
+  const [apiKeySet, setApiKeySet] = useState(false);
+  const [editingApiKey, setEditingApiKey] = useState(false);
+  const [draftApiKey, setDraftApiKey] = useState('');
 
   // --- history password section ---
   const [passwordSet, setPasswordSet] = useState(false);
@@ -58,6 +69,11 @@ export default function SettingsScreen() {
       setLoading(false);
     });
   }, []);
+
+  useEffect(() => {
+    getStoredApiKey().then((key) => setApiKeySet(key !== ''));
+  }, []);
+
 
   useFocusEffect(
     useCallback(() => {
@@ -92,8 +108,15 @@ export default function SettingsScreen() {
       apiClient.defaults.baseURL = buildBaseUrl(draftHost.trim());
       await apiClient.get('/menu-items');
       Alert.alert('Success', 'Connected to the backend successfully.');
-    } catch (error) {
+    } catch (error: any) {
       apiClient.defaults.baseURL = previousBaseUrl;
+      if (error?.response?.status === 401) {
+        Alert.alert(
+          'Wrong API key',
+          'The backend was reached, but it rejected the API key. Check the API key below.'
+        );
+        return;
+      }
       Alert.alert(
         'Connection failed',
         'Could not reach the backend. Check the IP address, port, and that both devices are on the same Wi-Fi network.'
@@ -118,6 +141,29 @@ export default function SettingsScreen() {
     } finally {
       setSaving(false);
     }
+  };
+
+
+  // --- API key handlers ---
+
+  const startEditApiKey = () => {
+    setDraftApiKey('');
+    setEditingApiKey(true);
+  };
+
+  const cancelEditApiKey = () => {
+    setEditingApiKey(false);
+    setDraftApiKey('');
+  };
+
+  const handleSaveApiKey = async () => {
+    const key = draftApiKey.trim();
+    await saveApiKey(key);
+    setApiClientKey(key);
+    setApiKeySet(key !== '');
+    setEditingApiKey(false);
+    setDraftApiKey('');
+    Alert.alert('Saved', key ? 'API key saved on this device.' : 'API key removed from this device.');
   };
 
   // --- history password handlers ---
@@ -263,6 +309,40 @@ export default function SettingsScreen() {
       )}
 
       <View style={styles.divider} />
+
+      <Text style={styles.label}>API key</Text>
+      <Text style={styles.hint}>Must match POS_API_KEY on the backend. Stored only on this device.</Text>
+
+      {!editingApiKey ? (
+        <View style={styles.lockedRow}>
+          <Text style={styles.lockedValue}>{apiKeySet ? '••••••••' : 'Not set'}</Text>
+          <TouchableOpacity onPress={startEditApiKey}>
+            <Text style={styles.editLink}>{apiKeySet ? 'Change' : 'Set'}</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <>
+          <PasswordInput
+            placeholder="Paste the API key"
+            value={draftApiKey}
+            onChangeText={setDraftApiKey}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoFocus
+          />
+          <View style={styles.buttonRow}>
+            <TouchableOpacity style={styles.saveButton} onPress={handleSaveApiKey}>
+              <Text style={styles.saveButtonText}>Save</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.testButton} onPress={cancelEditApiKey}>
+              <Text style={styles.testButtonText}>Cancel</Text>
+            </TouchableOpacity>
+          </View>
+        </>
+      )}
+
+      <View style={styles.divider} />
+
 
       <Text style={styles.label}>History password protection</Text>
       <Text style={styles.hint}>
