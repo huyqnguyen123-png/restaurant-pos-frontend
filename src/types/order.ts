@@ -31,9 +31,13 @@ export interface OrderSummary {
   status: OrderStatus;
   totalAmount: number;
   createdAt: string;
+  // Pickup orders from the website; null for orders created in the app
+  pickupTime: string | null;
+  notes: string | null;
 }
 
 export interface OrderDetail extends Omit<OrderSummary, never> {
+  customerPhone: string | null;
   items: OrderItem[];
   timeline: OrderLine[];
 }

@@ -17,6 +17,7 @@ import { RootStackParamList } from '../navigation/types';
 import { orderApi } from '../api/orderApi';
 import { OrderSummary, OrderType } from '../types/order';
 import { formatCurrency } from '../utils/format';
+import PickupInfo from '../components/PickupInfo';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MainTabs'>;
 type FilterOption = 'ALL' | OrderType;
@@ -118,6 +119,7 @@ export default function HomeScreen({ navigation }: Props) {
               <Text style={styles.badgeText}>{item.orderType === 'DINE_IN' ? 'Dine-in' : 'Takeaway'}</Text>
             </View>
           </View>
+          <PickupInfo pickupTime={item.pickupTime} notes={item.notes} compact />
           <Text style={styles.cardTotal}>{formatCurrency(item.totalAmount)}</Text>
         </TouchableOpacity>
       </SwipeableRow>

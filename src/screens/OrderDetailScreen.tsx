@@ -19,6 +19,7 @@ import { formatCurrency, parseDecimal } from '../utils/format';
 import AddItemSearch from '../components/AddItemSearch';
 import ReceiptModal from '../components/ReceiptModal';
 import PaymentMethodModal from '../components/PaymentMethodModal';
+import PickupInfo from '../components/PickupInfo';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'OrderDetail'>;
 
@@ -508,6 +509,8 @@ export default function OrderDetailScreen({ route, navigation }: Props) {
           {order.status}
         </Text>
       </View>
+
+      <PickupInfo pickupTime={order.pickupTime} notes={order.notes} phone={order.customerPhone} />
 
       {order.status === 'PAID' && currentPaymentMethod && (
         <View style={styles.paymentMethodRow}>
