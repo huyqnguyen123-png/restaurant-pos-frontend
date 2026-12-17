@@ -510,7 +510,12 @@ export default function OrderDetailScreen({ route, navigation }: Props) {
         </Text>
       </View>
 
-      <PickupInfo pickupTime={order.pickupTime} notes={order.notes} phone={order.customerPhone} />
+      <PickupInfo
+        pickupTime={order.pickupTime}
+        notes={order.notes}
+        phone={order.customerPhone}
+        customerName={order.customerName}
+      />
 
       {order.status === 'PAID' && currentPaymentMethod && (
         <View style={styles.paymentMethodRow}>

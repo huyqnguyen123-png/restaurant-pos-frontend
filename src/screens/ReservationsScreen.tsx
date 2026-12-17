@@ -14,12 +14,15 @@ import { useFocusEffect } from '@react-navigation/native';
 import { reservationApi } from '../api/reservationApi';
 import { Reservation, ReservationStatus } from '../types/reservation';
 import { usePendingReservations } from '../context/PendingReservationsContext';
+import ContactCustomerModal from '../components/ContactCustomerModal';
+import { reservationTemplates } from '../utils/messageTemplates';
 
 export default function ReservationsScreen() {
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const { setFromReservations } = usePendingReservations();
+  const [contactTarget, setContactTarget] = useState<Reservation | null>(null);
 
   const loadReservations = useCallback(async () => {
     try {
@@ -117,8 +120,11 @@ export default function ReservationsScreen() {
         </View>
         <Text style={styles.dateText}>{dateStr}</Text>
         <Text style={styles.detailText}>Party of {item.partySize}</Text>
-        <Text style={styles.detailText}>{item.phone} · {item.email}</Text>
+        <Text style={styles.detailText}>{[item.phone, item.email].filter(Boolean).join(' · ')}</Text>
         {item.notes ? <Text style={styles.notesText}>📝 {item.notes}</Text> : null}
+        <TouchableOpacity style={styles.contactButton} onPress={() => setContactTarget(item)}>
+          <Text style={styles.contactButtonText}>💬 Contact</Text>
+        </TouchableOpacity>
       </TouchableOpacity>
     );
   };
@@ -138,6 +144,15 @@ export default function ReservationsScreen() {
           ListEmptyComponent={<Text style={styles.emptyText}>No reservations yet.</Text>}
         />
       )}
+
+      <ContactCustomerModal
+        visible={contactTarget !== null}
+        onClose={() => setContactTarget(null)}
+        customerName={contactTarget?.customerName ?? ''}
+        phone={contactTarget?.phone}
+        email={contactTarget?.email}
+        templates={contactTarget ? reservationTemplates(contactTarget) : []}
+      />
     </SafeAreaView>
   );
 }
@@ -190,6 +205,18 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
     marginTop: 6,
     backgroundColor: '#fff',
+  },
+  contactButton: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#16a34a',
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    marginTop: 10,
+  },
+  contactButtonText: {
+    color: '#fff',
+    fontWeight: '700',
   },
   badge: {
     borderRadius: 6,
