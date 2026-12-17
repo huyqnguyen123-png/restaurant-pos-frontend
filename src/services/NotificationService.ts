@@ -3,9 +3,10 @@ import {
   requestPermission,
   getToken,
   onTokenRefresh,
+  onMessage,
   AuthorizationStatus,
 } from '@react-native-firebase/messaging';
-import { PermissionsAndroid, Platform } from 'react-native';
+import { Alert, PermissionsAndroid, Platform, Vibration } from 'react-native';
 import { deviceTokenApi } from '../api/deviceTokenApi';
 
 // Requests notification permission (required on Android 13+), retrieves
@@ -50,5 +51,17 @@ export async function setupPushNotifications(): Promise<void> {
     } catch (err) {
       console.warn('Failed to register refreshed device token:', err);
     }
+  });
+}
+
+// Android only shows push notifications in the status bar while the app is
+// in the background. While the app is open, show them as a popup and
+// vibrate, so staff notice a new order or reservation right away.
+export function listenForForegroundNotifications(): () => void {
+  return onMessage(getMessaging(), (message) => {
+    const title = message.notification?.title ?? 'New notification';
+    const body = message.notification?.body ?? '';
+    Vibration.vibrate([0, 400, 200, 400]);
+    Alert.alert(title, body);
   });
 }

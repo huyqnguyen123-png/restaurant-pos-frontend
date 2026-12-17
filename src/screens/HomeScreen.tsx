@@ -18,6 +18,7 @@ import { orderApi } from '../api/orderApi';
 import { OrderSummary, OrderType } from '../types/order';
 import { formatCurrency } from '../utils/format';
 import PickupInfo from '../components/PickupInfo';
+import { useLiveRefresh } from '../hooks/useLiveRefresh';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MainTabs'>;
 type FilterOption = 'ALL' | OrderType;
@@ -29,14 +30,23 @@ export default function HomeScreen({ navigation }: Props) {
   const [filter, setFilter] = useState<FilterOption>('ALL');
   const swipeRefs = useRef<Map<number, SwipeableRowHandle>>(new Map());
 
-  const loadOrders = useCallback(async () => {
+  // silent: used by automatic refreshes, which must not pop up an error
+  // every 20 seconds while the connection is down.
+  const loadOrders = useCallback(async (silent = false) => {
     try {
       const data = await orderApi.getSummaries('OPEN');
       setOrders(data.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)));
-    } catch (error) {
-      Alert.alert('Error', 'Failed to load orders. Check your network connection and backend server.');
+    } catch {
+      if (!silent) {
+        Alert.alert('Error', 'Failed to load orders. Check your network connection and backend server.');
+      }
     }
   }, []);
+
+  const silentReload = useCallback(() => {
+    loadOrders(true);
+  }, [loadOrders]);
+  useLiveRefresh(silentReload);
 
   useFocusEffect(
     useCallback(() => {

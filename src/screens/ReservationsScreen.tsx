@@ -16,6 +16,7 @@ import { Reservation, ReservationStatus } from '../types/reservation';
 import { usePendingReservations } from '../context/PendingReservationsContext';
 import ContactCustomerModal from '../components/ContactCustomerModal';
 import { reservationTemplates } from '../utils/messageTemplates';
+import { useLiveRefresh } from '../hooks/useLiveRefresh';
 
 export default function ReservationsScreen() {
   const [reservations, setReservations] = useState<Reservation[]>([]);
@@ -24,15 +25,24 @@ export default function ReservationsScreen() {
   const { setFromReservations } = usePendingReservations();
   const [contactTarget, setContactTarget] = useState<Reservation | null>(null);
 
-  const loadReservations = useCallback(async () => {
+  // silent: used by automatic refreshes, which must not pop up an error
+  // every 20 seconds while the connection is down.
+  const loadReservations = useCallback(async (silent = false) => {
     try {
       const data = await reservationApi.getAll();
       setReservations(data);
       setFromReservations(data);
-    } catch (error) {
-      Alert.alert('Error', 'Failed to load reservations. Check your network connection and backend server.');
+    } catch {
+      if (!silent) {
+        Alert.alert('Error', 'Failed to load reservations. Check your network connection and backend server.');
+      }
     }
   }, [setFromReservations]);
+
+  const silentReload = useCallback(() => {
+    loadReservations(true);
+  }, [loadReservations]);
+  useLiveRefresh(silentReload);
 
   useFocusEffect(
     useCallback(() => {

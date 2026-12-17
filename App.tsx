@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ActivityIndicator, View } from 'react-native';
 import RootNavigator from './src/navigation/RootNavigator';
 import { initApiClient } from './src/api/client';
-import { setupPushNotifications } from './src/services/NotificationService';
+import { listenForForegroundNotifications, setupPushNotifications } from './src/services/NotificationService';
 import { PendingReservationsProvider } from './src/context/PendingReservationsContext';
 
 export default function App() {
@@ -19,6 +19,9 @@ export default function App() {
       // its own failures are caught and logged rather than propagated.
       .then(() => setupPushNotifications().catch((err) => console.warn('Push notification setup failed:', err)))
       .finally(() => setReady(true));
+
+    const stopListening = listenForForegroundNotifications();
+    return stopListening;
   }, []);
 
   if (!ready) {
