@@ -5,6 +5,7 @@ import { ActivityIndicator, View } from 'react-native';
 import RootNavigator from './src/navigation/RootNavigator';
 import { initApiClient } from './src/api/client';
 import { setupPushNotifications } from './src/services/NotificationService';
+import { PendingReservationsProvider } from './src/context/PendingReservationsContext';
 
 export default function App() {
   const [ready, setReady] = useState(false);
@@ -30,9 +31,11 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
-        <RootNavigator />
-      </NavigationContainer>
+      <PendingReservationsProvider>
+        <NavigationContainer>
+          <RootNavigator />
+        </NavigationContainer>
+      </PendingReservationsProvider>
     </SafeAreaProvider>
   );
 }

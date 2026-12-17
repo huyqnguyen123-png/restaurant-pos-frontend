@@ -13,20 +13,23 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { reservationApi } from '../api/reservationApi';
 import { Reservation, ReservationStatus } from '../types/reservation';
+import { usePendingReservations } from '../context/PendingReservationsContext';
 
 export default function ReservationsScreen() {
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const { setFromReservations } = usePendingReservations();
 
   const loadReservations = useCallback(async () => {
     try {
       const data = await reservationApi.getAll();
       setReservations(data);
+      setFromReservations(data);
     } catch (error) {
       Alert.alert('Error', 'Failed to load reservations. Check your network connection and backend server.');
     }
-  }, []);
+  }, [setFromReservations]);
 
   useFocusEffect(
     useCallback(() => {

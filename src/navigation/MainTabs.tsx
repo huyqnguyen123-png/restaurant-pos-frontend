@@ -6,6 +6,7 @@ import HomeScreen from '../screens/HomeScreen';
 import ReservationsScreen from '../screens/ReservationsScreen';
 import HistoryScreen from '../screens/HistoryScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import { usePendingReservations } from '../context/PendingReservationsContext';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -14,6 +15,8 @@ function TabIcon({ emoji }: { emoji: string }) {
 }
 
 export default function MainTabs() {
+  const { pendingCount } = usePendingReservations();
+
   return (
     <Tab.Navigator screenOptions={{ headerShown: false }}>
       <Tab.Screen
@@ -24,7 +27,11 @@ export default function MainTabs() {
       <Tab.Screen
         name="Reservations"
         component={ReservationsScreen}
-        options={{ tabBarIcon: () => <TabIcon emoji="📅" /> }}
+        options={{
+          tabBarIcon: () => <TabIcon emoji="📅" />,
+          // Number of bookings still waiting to be confirmed
+          tabBarBadge: pendingCount > 0 ? pendingCount : undefined,
+        }}
       />
       <Tab.Screen
         name="History"
