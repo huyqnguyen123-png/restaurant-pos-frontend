@@ -20,6 +20,7 @@ import {
   saveApiKey,
 } from '../utils/backendConfig';
 import { apiClient, setApiClientHost, setApiClientKey } from '../api/client';
+import { describeApiError } from '../api/errors';
 import {
   isHistoryPasswordSet,
   verifyHistoryPassword,
@@ -79,8 +80,12 @@ export default function SettingsScreen() {
     useCallback(() => {
       isHistoryPasswordSet()
         .then(setPasswordSet)
-        .catch(() => {
-          Alert.alert('Error', 'Could not check password status. Check your connection.');
+        .catch(async (error) => {
+          // A new device has no key yet: the API key section below already
+          // says "Not set", so don't pop up an error on top of it.
+          if (error?.response?.status === 401 && (await getStoredApiKey()) === '') return;
+          const { title, message } = describeApiError(error);
+          Alert.alert(title, message);
         });
     }, [])
   );
@@ -163,7 +168,19 @@ export default function SettingsScreen() {
     setApiKeySet(key !== '');
     setEditingApiKey(false);
     setDraftApiKey('');
-    Alert.alert('Saved', key ? 'API key saved on this device.' : 'API key removed from this device.');
+    if (!key) {
+      Alert.alert('Saved', 'API key removed from this device.');
+      return;
+    }
+    // Check the key against the backend right away, so a typo shows up now
+    // instead of as a vague error later.
+    try {
+      setPasswordSet(await isHistoryPasswordSet());
+      Alert.alert('Saved', 'API key saved and accepted by the backend.');
+    } catch (error: any) {
+      const { title, message } = describeApiError(error);
+      Alert.alert(title, `The key was saved, but it could not be confirmed.\n\n${message}`);
+    }
   };
 
   // --- history password handlers ---

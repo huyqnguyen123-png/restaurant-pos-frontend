@@ -16,6 +16,7 @@ import { RootStackParamList } from '../navigation/types';
 import { orderApi } from '../api/orderApi';
 import { OrderSummary, PaymentMethod } from '../types/order';
 import { formatCurrency } from '../utils/format';
+import { describeApiError } from '../api/errors';
 import { isHistoryPasswordSet, verifyHistoryPassword } from '../utils/historyPassword';
 import PasswordInput from '../components/PasswordInput';
 
@@ -100,9 +101,10 @@ export default function HistoryScreen() {
           setLocked(required);
           setPasswordInput('');
           setReloadTick((t) => t + 1);
-        } catch {
+        } catch (error) {
           if (!cancelled) {
-            Alert.alert('Error', 'Could not check password status. Check your connection.');
+            const { title, message } = describeApiError(error);
+            Alert.alert(title, message);
           }
         }
       })();
