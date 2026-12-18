@@ -30,6 +30,12 @@ export const orderApi = {
     return response.data;
   },
 
+  // Marks a new website order as seen and accepted by staff
+  confirmOrder: async (orderId: number): Promise<OrderDetail> => {
+    const response = await apiClient.put<OrderDetail>(`/orders/${orderId}/confirm`);
+    return response.data;
+  },
+
   updateOrderInfo: async (orderId: number, input: UpdateOrderInfoInput): Promise<OrderDetail> => {
     const response = await apiClient.put<OrderDetail>(`/orders/${orderId}`, input);
     return response.data;

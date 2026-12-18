@@ -85,6 +85,18 @@ export default function OrderDetailScreen({ route, navigation }: Props) {
       }, 0)
     : 0;
 
+  const handleConfirmOrder = async () => {
+    try {
+      setBusy(true);
+      const updated = await orderApi.confirmOrder(orderId);
+      setOrder(updated);
+    } catch (error: any) {
+      Alert.alert('Error', error?.response?.data?.error || 'Failed to confirm order');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleAddItem = async (menuItemId: number) => {
     try {
       setBusy(true);
@@ -510,6 +522,18 @@ export default function OrderDetailScreen({ route, navigation }: Props) {
         </Text>
       </View>
 
+      {order.awaitingConfirmation && (
+        <View style={styles.newOrderBanner}>
+          <View style={styles.newOrderTextBox}>
+            <Text style={styles.newOrderTitle}>New website order</Text>
+            <Text style={styles.newOrderHint}>Check the items and pickup time, then confirm.</Text>
+          </View>
+          <TouchableOpacity style={styles.confirmOrderButton} onPress={handleConfirmOrder} disabled={busy}>
+            <Text style={styles.confirmOrderButtonText}>✓ Confirm</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
       <PickupInfo
         pickupTime={order.pickupTime}
         notes={order.notes}
@@ -607,6 +631,42 @@ export default function OrderDetailScreen({ route, navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  newOrderBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#fff7ed',
+    borderWidth: 1,
+    borderColor: '#fdba74',
+    borderLeftWidth: 5,
+    borderLeftColor: '#f97316',
+    borderRadius: 8,
+    padding: 10,
+    marginBottom: 12,
+  },
+  newOrderTextBox: {
+    flex: 1,
+  },
+  newOrderTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#9a3412',
+  },
+  newOrderHint: {
+    fontSize: 12,
+    color: '#9a3412',
+    marginTop: 2,
+  },
+  confirmOrderButton: {
+    backgroundColor: '#16a34a',
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  confirmOrderButtonText: {
+    color: '#fff',
+    fontWeight: '700',
+  },
   container: {
     flex: 1,
     backgroundColor: '#fff',

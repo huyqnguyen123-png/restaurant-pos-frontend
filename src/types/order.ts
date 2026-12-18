@@ -34,6 +34,9 @@ export interface OrderSummary {
   // Pickup orders from the website; null for orders created in the app
   pickupTime: string | null;
   notes: string | null;
+  fromWebsite: boolean;
+  // Website order no one has confirmed yet — highlighted in the order list
+  awaitingConfirmation: boolean;
 }
 
 export interface OrderDetail extends Omit<OrderSummary, never> {

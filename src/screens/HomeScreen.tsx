@@ -120,13 +120,20 @@ export default function HomeScreen({ navigation }: Props) {
         )}
       >
         <TouchableOpacity
-          style={styles.card}
+          style={[styles.card, item.awaitingConfirmation && styles.cardNew]}
           onPress={() => navigation.navigate('OrderDetail', { orderId: item.id })}
         >
           <View style={styles.cardHeader}>
             <Text style={styles.cardLabel}>{label}</Text>
-            <View style={[styles.badge, item.orderType === 'DINE_IN' ? styles.badgeDineIn : styles.badgeTakeaway]}>
-              <Text style={styles.badgeText}>{item.orderType === 'DINE_IN' ? 'Dine-in' : 'Takeaway'}</Text>
+            <View style={styles.badgeRow}>
+              {item.awaitingConfirmation && (
+                <View style={[styles.badge, styles.badgeNew]}>
+                  <Text style={styles.badgeNewText}>NEW</Text>
+                </View>
+              )}
+              <View style={[styles.badge, item.orderType === 'DINE_IN' ? styles.badgeDineIn : styles.badgeTakeaway]}>
+                <Text style={styles.badgeText}>{item.orderType === 'DINE_IN' ? 'Dine-in' : 'Takeaway'}</Text>
+              </View>
             </View>
           </View>
           <PickupInfo pickupTime={item.pickupTime} notes={item.notes} compact />
@@ -254,6 +261,27 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 14,
     backgroundColor: '#fff',
+  },
+  // New website order waiting for staff to confirm it
+  cardNew: {
+    backgroundColor: '#fff7ed',
+    borderColor: '#fdba74',
+    borderLeftWidth: 5,
+    borderLeftColor: '#f97316',
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  badgeNew: {
+    backgroundColor: '#f97316',
+  },
+  badgeNewText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#fff',
+    letterSpacing: 0.5,
   },
   cardHeader: {
     flexDirection: 'row',

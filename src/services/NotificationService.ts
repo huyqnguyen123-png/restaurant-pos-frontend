@@ -3,11 +3,15 @@ import {
   requestPermission,
   getToken,
   onTokenRefresh,
-  onMessage,
   AuthorizationStatus,
 } from '@react-native-firebase/messaging';
-import { Alert, PermissionsAndroid, Platform, Vibration } from 'react-native';
+import { PermissionsAndroid, Platform } from 'react-native';
 import { deviceTokenApi } from '../api/deviceTokenApi';
+
+// While the app is open, incoming notifications are not shown as popups —
+// the order list and the Reservations badge update themselves instead
+// (see useLiveRefresh and PendingReservationsContext). When the app is in
+// the background or closed, Android shows them in the notification bar.
 
 // Requests notification permission (required on Android 13+), retrieves
 // the device's unique FCM token, and registers it with the backend — so
@@ -51,17 +55,5 @@ export async function setupPushNotifications(): Promise<void> {
     } catch (err) {
       console.warn('Failed to register refreshed device token:', err);
     }
-  });
-}
-
-// Android only shows push notifications in the status bar while the app is
-// in the background. While the app is open, show them as a popup and
-// vibrate, so staff notice a new order or reservation right away.
-export function listenForForegroundNotifications(): () => void {
-  return onMessage(getMessaging(), (message) => {
-    const title = message.notification?.title ?? 'New notification';
-    const body = message.notification?.body ?? '';
-    Vibration.vibrate([0, 400, 200, 400]);
-    Alert.alert(title, body);
   });
 }
