@@ -88,19 +88,19 @@ export default function ReservationsScreen() {
     );
   };
 
-  const handleOpenActions = (reservation: Reservation) => {
+  // Asked first because it sits right next to Confirm and is hard to undo
+  // (the customer may already have been told).
+  const handleCancelBooking = (reservation: Reservation) => {
     Alert.alert(
-      `${reservation.customerName} — Table for ${reservation.partySize}`,
-      undefined,
+      'Cancel booking',
+      `Mark the reservation for ${reservation.customerName} as cancelled?`,
       [
-        { text: 'Cancel', style: 'cancel' },
-        ...(reservation.status !== 'CONFIRMED'
-          ? [{ text: 'Confirm', onPress: () => handleChangeStatus(reservation, 'CONFIRMED') }]
-          : []),
-        ...(reservation.status !== 'CANCELLED'
-          ? [{ text: 'Mark Cancelled', onPress: () => handleChangeStatus(reservation, 'CANCELLED') }]
-          : []),
-        { text: 'Delete', style: 'destructive', onPress: () => handleDelete(reservation) },
+        { text: 'Back', style: 'cancel' },
+        {
+          text: 'Cancel booking',
+          style: 'destructive',
+          onPress: () => handleChangeStatus(reservation, 'CANCELLED'),
+        },
       ]
     );
   };
@@ -121,7 +121,7 @@ export default function ReservationsScreen() {
     });
 
     return (
-      <TouchableOpacity style={styles.card} onPress={() => handleOpenActions(item)}>
+      <View style={styles.card}>
         <View style={styles.cardHeader}>
           <Text style={styles.customerName}>{item.customerName}</Text>
           <View style={[styles.badge, statusColor(item.status)]}>
@@ -132,10 +132,33 @@ export default function ReservationsScreen() {
         <Text style={styles.detailText}>Party of {item.partySize}</Text>
         <Text style={styles.detailText}>{[item.phone, item.email].filter(Boolean).join(' · ')}</Text>
         {item.notes ? <Text style={styles.notesText}>📝 {item.notes}</Text> : null}
-        <TouchableOpacity style={styles.contactButton} onPress={() => setContactTarget(item)}>
-          <Text style={styles.contactButtonText}>💬 Contact</Text>
-        </TouchableOpacity>
-      </TouchableOpacity>
+        {/* Inline buttons instead of one Alert: Android shows at most three
+            Alert buttons, which used to hide Delete on pending bookings. */}
+        <View style={styles.actionsRow}>
+          <TouchableOpacity style={[styles.actionButton, styles.contactButton]} onPress={() => setContactTarget(item)}>
+            <Text style={styles.actionButtonText}>💬 Contact</Text>
+          </TouchableOpacity>
+          {item.status !== 'CONFIRMED' ? (
+            <TouchableOpacity
+              style={[styles.actionButton, styles.confirmButton]}
+              onPress={() => handleChangeStatus(item, 'CONFIRMED')}
+            >
+              <Text style={styles.actionButtonText}>✓ Confirm</Text>
+            </TouchableOpacity>
+          ) : null}
+          {item.status !== 'CANCELLED' ? (
+            <TouchableOpacity
+              style={[styles.actionButton, styles.cancelButton]}
+              onPress={() => handleCancelBooking(item)}
+            >
+              <Text style={styles.cancelButtonText}>Cancel</Text>
+            </TouchableOpacity>
+          ) : null}
+          <TouchableOpacity style={[styles.actionButton, styles.deleteButton]} onPress={() => handleDelete(item)}>
+            <Text style={styles.deleteButtonText}>🗑 Delete</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
     );
   };
 
@@ -216,16 +239,43 @@ const styles = StyleSheet.create({
     marginTop: 6,
     backgroundColor: '#fff',
   },
-  contactButton: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#16a34a',
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+  actionsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
     marginTop: 10,
   },
-  contactButtonText: {
+  actionButton: {
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  actionButtonText: {
     color: '#fff',
+    fontWeight: '700',
+  },
+  contactButton: {
+    backgroundColor: '#16a34a',
+  },
+  confirmButton: {
+    backgroundColor: '#2563eb',
+  },
+  cancelButton: {
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#d1d5db',
+  },
+  cancelButtonText: {
+    color: '#374151',
+    fontWeight: '700',
+  },
+  deleteButton: {
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#fca5a5',
+  },
+  deleteButtonText: {
+    color: '#dc2626',
     fontWeight: '700',
   },
   badge: {

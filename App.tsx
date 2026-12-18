@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import RootNavigator from './src/navigation/RootNavigator';
 import { initApiClient } from './src/api/client';
 import { setupPushNotifications } from './src/services/NotificationService';
@@ -23,7 +23,7 @@ export default function App() {
 
   if (!ready) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <View style={styles.splash}>
         <ActivityIndicator size="large" />
       </View>
     );
@@ -39,3 +39,7 @@ export default function App() {
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  splash: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+});

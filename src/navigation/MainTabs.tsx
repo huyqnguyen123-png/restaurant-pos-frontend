@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MainTabParamList } from './types';
 import HomeScreen from '../screens/HomeScreen';
@@ -11,8 +11,12 @@ import { usePendingReservations } from '../context/PendingReservationsContext';
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 function TabIcon({ emoji }: { emoji: string }) {
-  return <Text style={{ fontSize: 20 }}>{emoji}</Text>;
+  return <Text style={styles.icon}>{emoji}</Text>;
 }
+
+const styles = StyleSheet.create({
+  icon: { fontSize: 20 },
+});
 
 export default function MainTabs() {
   const { pendingCount } = usePendingReservations();

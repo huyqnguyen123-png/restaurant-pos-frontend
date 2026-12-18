@@ -31,7 +31,7 @@ export default function MenuManagementScreen() {
       setLoading(true);
       const data = await menuApi.getAll();
       setItems(data);
-    } catch (error) {
+    } catch {
       Alert.alert('Error', 'Failed to load menu items. Check your network connection and backend server.');
     } finally {
       setLoading(false);
@@ -61,7 +61,7 @@ export default function MenuManagementScreen() {
       setName('');
       setPrice('');
       await loadItems();
-    } catch (error) {
+    } catch {
       Alert.alert('Error', 'Failed to add menu item');
     } finally {
       setSubmitting(false);
